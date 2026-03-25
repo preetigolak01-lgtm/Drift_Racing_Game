@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Drift Racing Game</title>
+
+<style>
+
+body{
+margin:0;
+background:#111;
+font-family:Arial;
+color:white;
+text-align:center;
+}
+
+h1{
+margin:10px;
+}
+
+#score{
+font-size:20px;
+margin-bottom:10px;
+}
+
+#game{
+width:400px;
+height:600px;
+background:#333;
+margin:auto;
+position:relative;
+overflow:hidden;
+border:4px solid white;
+}
+
+/* road lines */
+
+.line{
+width:10px;
+height:100px;
+background:white;
+position:absolute;
+left:195px;
+}
+
+/* player car */
+
+#car{
+width:50px;
+height:80px;
+background:#00cec9;
+position:absolute;
+bottom:20px;
+left:175px;
+border-radius:10px;
+}
+
+/* enemy cars */
+
+.enemy{
+width:50px;
+height:80px;
+background:#e74c3c;
+position:absolute;
+top:-100px;
+border-radius:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>🏎 Drift Racing</h1>
+<div id="score">Score: 0</div>
+
+<div id="game">
+
+<div class="line" style="top:-100px"></div>
+<div class="line" style="top:100px"></div>
+<div class="line" style="top:300px"></div>
+<div class="line" style="top:500px"></div>
+
+<div id="car"></div>
+
+</div>
+
+<script>
+
+const game = document.getElementById("game")
+const car = document.getElementById("car")
+
+let carX = 175
+let score = 0
+
+// move car
+
+document.addEventListener("keydown",function(e){
+
+if(e.code === "ArrowLeft"){
+carX -= 50
+}
+
+if(e.code === "ArrowRight"){
+carX += 50
+}
+
+if(carX < 0) carX = 0
+if(carX > 350) carX = 350
+
+car.style.left = carX + "px"
+
+})
+
+// road animation
+
+const lines = document.querySelectorAll(".line")
+
+function moveLines(){
+
+lines.forEach(function(line){
+
+let top = parseInt(line.style.top)
+
+top += 5
+
+if(top > 600){
+top = -100
+}
+
+line.style.top = top + "px"
+
+})
+
+}
+
+// create enemy cars
+
+function createEnemy(){
+
+const enemy = document.createElement("div")
+enemy.classList.add("enemy")
+
+let lane = [0,175,350]
+enemy.style.left = lane[Math.floor(Math.random()*3)] + "px"
+
+game.appendChild(enemy)
+
+let enemyY = -100
+
+let moveEnemy = setInterval(function(){
+
+enemyY += 5
+enemy.style.top = enemyY + "px"
+
+const carRect = car.getBoundingClientRect()
+const enemyRect = enemy.getBoundingClientRect()
+
+// collision
+
+if(
+
+enemyRect.left < carRect.right &&
+enemyRect.right > carRect.left &&
+enemyRect.bottom > carRect.top &&
+enemyRect.top < carRect.bottom
+
+){
+
+alert("Game Over! Score: " + score)
+location.reload()
+
+}
+
+if(enemyY > 600){
+
+score++
+document.getElementById("score").innerText = "Score: " + score
+
+enemy.remove()
+clearInterval(moveEnemy)
+
+}
+
+},30)
+
+}
+
+setInterval(createEnemy,1500)
+
+// game loop
+
+function gameLoop(){
+
+moveLines()
+requestAnimationFrame(gameLoop)
+
+}
+
+gameLoop()
+
+</script>
+
+</body>
+</html>
